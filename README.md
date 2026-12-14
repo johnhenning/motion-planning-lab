@@ -23,12 +23,10 @@ the stack. Keep the package usable without sibling checkouts. Research use only.
 
 ## A* snapshot planning
 
-```python
-from motion_planning_lab import astar
+[View the example](examples/guide/plan_grid.py)
 
-# Occupied square cell centres in metres, with probabilities from a thresholded map.
-path = astar((0.9, 0.0), (9.1, 0.0), [(5.1, 0.0, 0.95)], margin=0.1)
-assert path
+```sh
+uv run --locked examples/guide/plan_grid.py
 ```
 
 Pass `OccupancyGrid.occupied()` from perception-lab or any iterable of
@@ -51,13 +49,10 @@ failures. Use independent short-range checks and dynamic obstacle handling.
 A single scan can mark the near face of a crate while leaving its far corners
 unknown. Compare two paths from the same thresholded observation.
 
-```python
-from motion_planning_lab import astar, conservative_astar
+[View the example](examples/guide/compare_paths.py)
 
-cells = [(5.9, y * 0.2, 0.73) for y in range(-2, 3)]
-start, goal = (0.9, 0.0), (9.1, 0.0)
-baseline = astar(start, goal, cells)
-candidate = conservative_astar(start, goal, cells, occlusion_depth=1.0)
+```sh
+uv run --locked examples/guide/compare_paths.py
 ```
 
 The experimental planner treats the start as the current sensor position.
