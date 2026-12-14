@@ -117,3 +117,45 @@ def astar(
     if start == goal:
         return [start]
     return [start, *(center(*cell) for cell in path[1:-1]), goal]
+
+
+def conservative_astar(
+    start: Point,
+    goal: Point,
+    occupied: Iterable[tuple[float, float, float]],
+    *,
+    radius: float = 0.24,
+    margin: float = 0.08,
+    bounds: tuple[float, float, float, float] = (0.0, -2.5, 10.0, 2.5),
+    resolution: float = 0.2,
+    occlusion_depth: float = 1.0,
+) -> list[Point]:
+    """Reserve possible hidden volume behind each return, then plan on the expanded grid."""
+    if not isfinite(occlusion_depth) or occlusion_depth < 0:
+        raise ValueError("Invalid occlusion depth")
+
+    def expanded() -> Iterable[tuple[float, float, float]]:
+        # Limit work to the useful depth of the bounded planning area.
+        left, bottom, right, top = bounds
+        depth = min(occlusion_depth, max(right - left, top - bottom))
+        steps = ceil(depth / resolution)
+        seen: set[Point] = set()
+        for x, y, p in occupied:
+            yield x, y, p
+            dx, dy = x - start[0], y - start[1]
+            # Estimate the normal of a visible axis-aligned surface from the
+            # dominant component of its bearing. Extrude away from the sensor.
+            if abs(dx) >= abs(dy):
+                nx, ny = (1 if dx >= 0 else -1), 0
+            else:
+                nx, ny = 0, (1 if dy >= 0 else -1)
+            for k in range(1, steps + 1):
+                offset = min(k * resolution, depth)
+                point = x + nx * offset, y + ny * offset
+                if point not in seen:
+                    seen.add(point)
+                    yield *point, p
+
+    return astar(
+        start, goal, expanded(), radius=radius, margin=margin, bounds=bounds, resolution=resolution
+    )
