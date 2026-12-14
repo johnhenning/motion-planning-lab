@@ -7,8 +7,16 @@ Cell = tuple[int, int]
 _DIAGONAL = sqrt(2)
 
 
-def search(source: Cell, target: Cell, width: int, height: int, blocked: set[Cell]) -> list[Cell]:
-    """Eight-connected A* with consistent octile heuristic."""
+def search(
+    source: Cell,
+    target: Cell,
+    width: int,
+    height: int,
+    blocked: set[Cell],
+    *,
+    dijkstra: bool = False,
+) -> list[Cell]:
+    """Eight-connected A* with octile heuristic, or Dijkstra with zero heuristic."""
     closed = blocked.copy()
     if source in blocked or target in blocked:
         return []
@@ -40,6 +48,6 @@ def search(source: Cell, target: Cell, width: int, height: int, blocked: set[Cel
                 cost[node] = new_cost
                 parents[node] = cell
                 dx, dy = abs(target[0] - i), abs(target[1] - j)
-                h = max(dx, dy) + (_DIAGONAL - 1) * min(dx, dy)
+                h = 0.0 if dijkstra else max(dx, dy) + (_DIAGONAL - 1) * min(dx, dy)
                 heappush(queue, (new_cost + h, h, node))
     return []
