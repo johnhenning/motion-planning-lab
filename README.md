@@ -67,3 +67,26 @@ stale observations and movers. The extra footprint can close a feasible route.
 It can also miss unseen obstacles. Compare route availability alongside
 clearance. Keep both paths as hypothetical snapshots when testing with moving
 obstacles, since neither checks time of arrival or predicts motion.
+
+## Compare simulated routes
+
+```sh
+uv run --locked motion-planning-lab methods
+uv run --locked motion-planning-lab compare --methods astar dijkstra rrt-star --seed 17
+```
+
+The seed places one opening in each of three walls on a 32 × 20 grid
+with 0.2 m cells. Obstacles are already in configuration space. The point
+travels from cell (1, 10) to (30, 10). Results include blocked cells and
+path vertices in grid indices. Touching an occupied corner is a collision.
+
+A* and Dijkstra search identical eight-connected graphs. The discrete RRT*
+variant samples cell centres with a 10% goal bias, steers up to four cells
+before rounding and rewires within five cells. It permits other straight-line
+headings and has no optimality or success guarantee. Compare route success
+first. Failed searches report zero segments and length. Compare lengths only
+for successful runs. Segment count describes the returned polyline.
+
+Use `--config options.json` with e.g. `{"gap_cells": 4, "samples": 700}`
+to override the defaults. Gap width (1–16 cells) affects all planners.
+The sample budget (1–2000 attempts) applies only to RRT*.
