@@ -2,9 +2,9 @@
 
 from math import isfinite
 
-from .grid import astar
+from .grid import astar, conservative_astar
 
-__all__ = ["astar", "blocked"]
+__all__ = ["astar", "blocked", "conservative_astar"]
 
 
 def blocked(clearance: float | None, distance: float, margin: float) -> bool | None:

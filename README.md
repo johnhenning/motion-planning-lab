@@ -45,3 +45,30 @@ and intermediate cell centres. An empty path means no route. Replan on map
 changes and check any shortcuts separately. Unknown space is traversable.
 This geometric snapshot ignores future motion, controller dynamics and sensor
 failures. Use independent short-range checks and dynamic obstacle handling.
+
+### Comparing partially observed surfaces
+
+A single scan can mark the near face of a crate while leaving its far corners
+unknown. Compare two paths from the same thresholded observation.
+
+```python
+from motion_planning_lab import astar, conservative_astar
+
+cells = [(5.9, y * 0.2, 0.73) for y in range(-2, 3)]
+start, goal = (0.9, 0.0), (9.1, 0.0)
+baseline = astar(start, goal, cells)
+candidate = conservative_astar(start, goal, cells, occlusion_depth=1.0)
+```
+
+The experimental planner treats the start as the current sensor position.
+For each occupied cell it chooses the dominant axis of the sensor-to-cell
+vector (X on ties) and reserves a strip extending away from the sensor.
+The assumed depth in metres defaults to 1.0 and can be set to zero for
+baseline behavior. The added cells exist only for this planning call.
+The caller supplies no simulator geometry or labels.
+
+This heuristic assumes axis-aligned objects and can misjudge oblique surfaces,
+stale observations and movers. The extra footprint can close a feasible route.
+It can also miss unseen obstacles. Compare route availability alongside
+clearance. Keep both paths as hypothetical snapshots when testing with moving
+obstacles, since neither checks time of arrival or predicts motion.
