@@ -90,3 +90,18 @@ for successful runs. Segment count describes the returned polyline.
 Use `--config options.json` with e.g. `{"gap_cells": 4, "samples": 700}`
 to override the defaults. Gap width (1–16 cells) affects all planners.
 The sample budget (1–2000 attempts) applies only to RRT*.
+
+## Native warehouse route selection
+
+The C++20 `RoutePlanner` accepts a world-frame position, goal, tracked
+objects and a nonnegative position uncertainty margin in metres. Create
+one planner per episode. A larger margin increases lateral clearance and
+can turn a continue decision into a yield. The planner retains its last
+observed static obstruction and supports optional pass memory. It reads
+neither the simulator state nor the true actor path.
+
+Include `motion_planning_lab/route.hpp` from the source include directory
+or import `motion_planning_lab.native.RoutePlanner` after a local uv build.
+The Python binding accepts objects with identity, xy, future and moving
+fields. The original Python warehouse policy is selectable in robotics-lab.
+The A* and RRT* fixtures remain separate planning diagnostics.
