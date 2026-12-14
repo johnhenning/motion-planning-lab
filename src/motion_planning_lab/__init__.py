@@ -1,6 +1,10 @@
-"""One-dimensional route feasibility."""
+"""Planar routing and one-dimensional route feasibility."""
 
 from math import isfinite
+
+from .grid import astar
+
+__all__ = ["astar", "blocked"]
 
 
 def blocked(clearance: float | None, distance: float, margin: float) -> bool | None:

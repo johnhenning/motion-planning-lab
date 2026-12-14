@@ -20,3 +20,28 @@ uv build --wheel
 Import `motion_planning_lab` from Python 3.12. See [the executable examples](tests/test_baseline.py).
 The [integration project](https://github.com/johnhenning/robotics-lab) coordinates
 the stack. Keep the package usable without sibling checkouts. Research use only.
+
+## A* snapshot planning
+
+```python
+from motion_planning_lab import astar
+
+# Occupied square cell centres in metres, with probabilities from a thresholded map.
+path = astar((0.9, 0.0), (9.1, 0.0), [(5.1, 0.0, 0.95)], margin=0.1)
+assert path
+```
+
+Pass `OccupancyGrid.occupied()` from perception-lab or any iterable of
+`(x, y, probability)`. Every supplied cell is an obstacle. Set the threshold
+upstream. The map and planner must use the same cell side length (`resolution`,
+default 0.2 m). Bounds are (left, bottom, right, top), default (0, −2.5, 10, 2.5).
+Use `radius` for the circular footprint (0.24 m default) and `margin` for extra
+clearance (0.08 m default). Grids above one million cells are rejected.
+
+A* uses octile distance on eight-connected cells and disallows diagonal corner
+cutting. It excludes planning cells whose area would violate obstacle clearance.
+This can reject narrow feasible passages. The output includes the exact endpoints
+and intermediate cell centres. An empty path means no route. Replan on map
+changes and check any shortcuts separately. Unknown space is traversable.
+This geometric snapshot ignores future motion, controller dynamics and sensor
+failures. Use independent short-range checks and dynamic obstacle handling.
