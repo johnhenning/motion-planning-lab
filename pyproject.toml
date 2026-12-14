@@ -27,5 +27,14 @@ python-version = "3.14"
 [project.scripts]
 motion-planning-lab = "motion_planning_lab.methods:main"
 
+[tool.setuptools.data-files]
+"include/motion_planning_lab" = ["include/motion_planning_lab/*.hpp"]
+
 [tool.uv]
-cache-keys = [{file = "pyproject.toml"}, {file = "setup.py"}, {file = "src/*.cpp"}, {file = "include/motion_planning_lab/*.hpp"}]
+cache-keys = [
+    {file = "pyproject.toml"},
+    {file = "setup.py"},
+    {file = "MANIFEST.in"},
+    {file = "src/*.cpp"},
+    {file = "include/motion_planning_lab/*.hpp"},
+]

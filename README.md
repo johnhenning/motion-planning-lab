@@ -100,8 +100,9 @@ can turn a continue decision into a yield. The planner retains its last
 observed static obstruction and supports optional pass memory. It reads
 neither the simulator state nor the true actor path.
 
-Include `motion_planning_lab/route.hpp` from the source include directory
-or import `motion_planning_lab.native.RoutePlanner` after a local uv build.
+Include `motion_planning_lab/route.hpp` with `-Iinclude` from the source tree
+or `-I"$VIRTUAL_ENV/include"` after installing the wheel in an activated
+environment. In Python, import `motion_planning_lab.native.RoutePlanner`.
 The Python binding accepts objects with identity, xy, future and moving
 fields. The original Python warehouse policy is selectable in robotics-lab.
 The A* and RRT* fixtures remain separate planning diagnostics.
